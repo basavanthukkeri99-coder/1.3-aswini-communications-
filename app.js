@@ -408,10 +408,10 @@
       '" data-brand="' + esc(p.brand) + '" data-band="' + esc(p.band) +
       '" data-price="' + p.price + '">' +
       '<a class="product-link" href="product.html?id=' + encodeURIComponent(p.id) + '">' +
-      '<div class="product-art" style="background:linear-gradient(145deg,' + tintOf(p.brand) + ')">' +
-      (p.photo ? '<img class="card-photo" src="' + p.photo + '" alt="" loading="lazy" onerror="this.remove()">' : '') +
-      '<div class="ph"></div><span class="initials">' +
-      initialsOf(p.brand) + '</span></div>' +
+      '<div class="product-art" style="background:' + (p.photo ? '#fff' : 'linear-gradient(145deg,' + tintOf(p.brand) + ')') + '">' +
+      (p.photo
+        ? '<img class="card-photo" src="' + p.photo + '" alt="" loading="lazy" decoding="async">'
+        : '<div class="ph"></div><span class="initials">' + initialsOf(p.brand) + '</span>') + '</div>' +
       '<div class="product-body">' +
       '<div class="product-brand">' + esc(p.brand) + '</div>' +
       '<h3 class="product-name">' + esc(p.name) + '</h3>' +

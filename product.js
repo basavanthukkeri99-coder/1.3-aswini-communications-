@@ -31,12 +31,14 @@
   var GALS = ["gal0", "gal1", "gal2", "gal3", "gal4", "gal5"];
   var slideTimer = null;
 
-  function tile(product, label) {
-    var src = product.photo || (product.id + "-1.webp?v=5");
-    var photo = '<img class="pdp-photo" src="' + src + '" alt="" loading="lazy" onerror="this.remove()">';
-    return '<div class="pdp-tile gal0">' + photo +
-      '<div class="pdp-phone"><span class="notch"></span></div>' +
-      '<span class="tile-label">' + esc(label || "") + "</span></div>";
+  function tile(product) {
+    var src = product.photo || "";
+    if (!src) {
+      return '<div class="pdp-tile gal0"><div class="pdp-phone"><span class="notch"></span></div>' +
+        '<span class="initials pdp-initials">' + (product.brand || "").slice(0, 2).toUpperCase() + "</span></div>";
+    }
+    return '<div class="pdp-tile gal0"><img class="pdp-photo" src="' + src +
+      '" alt="" loading="lazy" decoding="async"></div>';
   }
 
   function render() {
@@ -66,7 +68,7 @@
     var off = p.mrp > p.price ? Math.round((p.mrp - p.price) * 100 / p.mrp) : 0;
 
     /* ---------- single photo ---------- */
-    var mainTile = tile(p, p.colors[0] || "");
+    var mainTile = tile(p);
 
     /* ---------- variants ---------- */
     var variants = p.variants.map(function (v, i) {
