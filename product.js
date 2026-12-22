@@ -38,7 +38,7 @@
         '<span class="initials pdp-initials">' + (product.brand || "").slice(0, 2).toUpperCase() + "</span></div>";
     }
     return '<div class="pdp-tile gal0"><img class="pdp-photo" src="' + src +
-      '" alt="" loading="lazy" decoding="async"></div>';
+      '" alt="" decoding="async"></div>';
   }
 
   function render() {
@@ -150,8 +150,25 @@
       (specRows ? '<section class="pdp-specs"><h2>' + esc(L("pd.specs", "Specifications")) + "</h2><table>" + specRows + "</table></section>" : "") +
       (simHtml ? '<section class="pdp-similar"><h2>' + esc(L("pd.similar", "Similar products")) + '</h2><div class="grid g-4">' + simHtml + "</div></section>" : "") +
       '<div class="pdp-bar"><div><span class="bar-price">' + (p.price > 0 ? inr(p.price) : esc(L("price.ask", "Call for price"))) + "</span><small>" + esc(p.name) + "</small></div>" +
+        '<button class="btn btn-cart" type="button" id="pdpAddCart">Add to cart</button>' +
         '<a class="btn btn-wa" href="https://wa.me/' + window.AC.whatsapp + "?text=" + encodeURIComponent(waText) + '" target="_blank" rel="noopener">' +
         esc(L("pd.order", "Order")) + "</a></div>";
+
+    var addBtn = document.getElementById("pdpAddCart");
+    if (addBtn && window.AC_CART) {
+      addBtn.addEventListener("click", function () {
+        var act = root.querySelector(".variant.active");
+        var vi = act ? +act.getAttribute("data-variant") : 0;
+        var v = p.variants[vi] || {};
+        window.AC_CART.add({
+          id: p.id, name: p.name, brand: p.brand,
+          ram: v.ram || "", storage: v.storage || "",
+          price: v.price || p.price, photo: p.photo || ""
+        });
+        addBtn.textContent = "Added";
+        setTimeout(function () { addBtn.textContent = "Add to cart"; }, 1200);
+      });
+    }
 
     root.querySelectorAll("[data-variant]").forEach(function (b) {
       b.addEventListener("click", function () {

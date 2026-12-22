@@ -410,10 +410,11 @@
       '<a class="product-link" href="product.html?id=' + encodeURIComponent(p.id) + '">' +
       '<div class="product-art" style="background:' + (p.photo ? '#fff' : 'linear-gradient(145deg,' + tintOf(p.brand) + ')') + '">' +
       (p.photo
-        ? '<img class="card-photo" src="' + p.photo + '" alt="" loading="lazy" decoding="async">'
+        ? '<img class="card-photo" src="' + p.photo + '" alt="" decoding="async">'
         : '<div class="ph"></div><span class="initials">' + initialsOf(p.brand) + '</span>') + '</div>' +
       '<div class="product-body">' +
       '<div class="product-brand">' + esc(p.brand) + '</div>' +
+      '<button class="quick-add" type="button" data-add="' + esc(p.id) + '" aria-label="Add to cart">+</button>' +
       '<h3 class="product-name">' + esc(p.name) + '</h3>' +
       '<div class="product-meta">' +
       (bandKey ? '<span class="tag" data-i18n="' + bandKey + '"></span>' : '') +
@@ -509,6 +510,21 @@
     }
   }
 
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-add]");
+    if (!b || !window.AC_CART) return;
+    e.preventDefault();
+    var id = b.getAttribute("data-add");
+    var all = window.AC_PRODUCTS || [];
+    var p = all.filter(function (x) { return x.id === id; })[0];
+    if (!p) return;
+    var v = (p.variants && p.variants[0]) || {};
+    window.AC_CART.add({ id: p.id, name: p.name, brand: p.brand, ram: v.ram || "",
+      storage: v.storage || "", price: v.price || p.price, photo: p.photo || "" });
+    b.classList.add("added");
+    setTimeout(function () { b.classList.remove("added"); }, 900);
+  });
+
   function loadCatalogue() {
     var grid = document.querySelector('[data-catalog="mobiles"]');
     var accGrid = document.querySelector('[data-catalog="acc"]');
@@ -522,6 +538,7 @@
       })
       .then(function (d) {
         if (!d) return;
+        window.AC_PRODUCTS = d.products || [];
         if (grid && d.products && d.products.length) grid.innerHTML = d.products.map(cardHTML).join("");
         if (accGrid && d.accessories && d.accessories.length) {
           accGrid.innerHTML = d.accessories.map(accHTML).join("");
