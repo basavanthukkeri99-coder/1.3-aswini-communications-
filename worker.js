@@ -1,0 +1,104 @@
+/**
+ * Ashwini Communications - Cloudflare Worker
+ * Serves the static site + /api/products live from the Google Sheet.
+ * Deploy: paste this in the Worker editor, and keep your static files
+ * as the Worker's assets (binding name: ASSETS).
+ */
+const SHEET_ID = "1ONruSD9XQ9LbX0_bT2sDMDSGLCBaGp-D";
+const BASE = "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?tqx=out:csv&sheet=";
+
+function parseCSV(text) {
+  const rows = []; let row = [], field = "", inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQ) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else inQ = false; }
+      else field += c;
+    } else if (c === '"') inQ = true;
+    else if (c === ',') { row.push(field); field = ""; }
+    else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ""; }
+    else if (c !== '\r') field += c;
+  }
+  if (field.length || row.length) { row.push(field); rows.push(row); }
+  return rows.filter(r => r.some(v => String(v).trim() !== ""));
+}
+function toObjects(rows) {
+  if (!rows.length) return [];
+  const head = rows[0].map(h => String(h).trim().toLowerCase());
+  return rows.slice(1).map(r => {
+    const o = {}; head.forEach((h, i) => { o[h] = r[i] !== undefined ? r[i] : ""; }); return o;
+  });
+}
+const truthy = v => ["TRUE","1","YES","Y"].indexOf(String(v || "").trim().toUpperCase()) > -1;
+const num = v => { const n = parseFloat(String(v ?? "").replace(/[^0-9.\-]/g, "")); return isNaN(n) ? 0 : n; };
+const bandOf = p => !p ? "" : p < 8000 ? "b1" : p < 15000 ? "b2" : p < 25000 ? "b3" : "b4";
+
+function mapMobile(o) {
+  let price = num(o.price);
+  const vlist = [];
+  for (let i = 1; i <= 4; i++) {
+    const ram = (o["v" + i + "_ram"] || "").trim();
+    const sto = (o["v" + i + "_storage"] || "").trim();
+    const pr = num(o["v" + i + "_price"]);
+    const show = o["v" + i + "_show"];
+    if (!ram && !sto && !pr) continue;
+    if (show !== undefined && String(show).trim() !== "" && !truthy(show)) continue;
+    vlist.push({ ram, storage: sto, price: pr || price });
+  }
+  if (!price) { for (let k = 1; k <= 4; k++) { const pp = num(o["v" + k + "_price"]); if (pp) { price = pp; break; } } }
+  return {
+    id: o.slug, name: o.name, brand: o.brand, band: bandOf(price),
+    price, mrp: num(o.mrp) || 0,
+    colors: (o.colours || "").split("|").map(s => s.trim()).filter(Boolean),
+    variants: vlist,
+    photo: (o.photo_url || "").trim(),
+    specs: { display: o.display || "", processor: o.processor || "", camera: o.camera || "", battery: o.battery || "", os: o.os || "" },
+    popular: truthy(o.featured), inStock: truthy(o.in_stock)
+  };
+}
+function mapAccessory(o) {
+  return { id: o.slug, name: o.name, category: o.category || "", price: num(o.price), inStock: truthy(o.in_stock) };
+}
+function mapRepair(o) {
+  return { id: o.slug, name: o.name, description: o.description || "", price: num(o.price_from), inStock: truthy(o.publish) };
+}
+async function grab(url) {
+  try {
+    const r = await fetch(url, { cf: { cacheTtl: 60 } });
+    return r.ok ? await r.text() : "";
+  } catch (e) { return ""; }
+}
+function hasColumn(csv, col) {
+  if (!csv) return false;
+  const first = csv.split("\n")[0].toLowerCase().replace(/"/g, "");
+  return first.split(",").map(c => c.trim()).indexOf(col) > -1;
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    if (url.pathname === "/api/products") {
+      const [m, a, r] = await Promise.all([
+        grab(BASE + "Mobiles"), grab(BASE + "Accessories"), grab(BASE + "Repairs")
+      ]);
+      const data = {
+        updated: new Date().toISOString(),
+        products: toObjects(parseCSV(m)).filter(o => truthy(o.publish) && o.slug && o.name).map(mapMobile),
+        accessories: hasColumn(a, "category") ? toObjects(parseCSV(a)).filter(o => truthy(o.publish) && o.slug && o.name).map(mapAccessory) : [],
+        repairs: hasColumn(r, "description") ? toObjects(parseCSV(r)).filter(o => truthy(o.publish) && o.slug && o.name).map(mapRepair) : []
+      };
+      return new Response(JSON.stringify(data), {
+        headers: {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": "public, max-age=60",
+          "access-control-allow-origin": "*"
+        }
+      });
+    }
+
+    // everything else: serve the uploaded static files
+    if (env && env.ASSETS) return env.ASSETS.fetch(request);
+    return new Response("Not found", { status: 404 });
+  }
+};
