@@ -51,7 +51,13 @@ function mapMobile(o) {
     price, mrp: num(o.mrp) || 0,
     colors: (o.colours || "").split("|").map(s => s.trim()).filter(Boolean),
     variants: vlist,
-    photo: ((o.photo_url || "").trim().replace(/^assets\/img\//, "")) || (o.slug ? o.slug + "-1.webp" : ""),
+    photo: (function () {
+      var p = (o.photo_url || "").trim();
+      if (p && /^https?:/i.test(p)) return p;
+      p = p.replace(/^\/?assets\/img\//, "").replace(/^\//, "");
+      if (!p) p = o.slug ? o.slug + "-1.webp" : "";
+      return p ? "/img/" + p : "";
+    })(),
     specs: { display: o.display || "", processor: o.processor || "", camera: o.camera || "", battery: o.battery || "", os: o.os || "" },
     popular: truthy(o.featured), inStock: truthy(o.in_stock)
   };
@@ -95,6 +101,26 @@ export default {
           "access-control-allow-origin": "*"
         }
       });
+    }
+
+    // images go through /img/ so the worker always handles them
+    if (url.pathname.startsWith("/img/")) {
+      const file = url.pathname.slice(5);
+      try {
+        const gh = "https://raw.githubusercontent.com/basavanthukkeri99-coder/1.3-aswini-communications-/main/" + file;
+        const r = await fetch(gh, { cf: { cacheTtl: 86400 } });
+        if (r.ok) {
+          return new Response(r.body, {
+            headers: {
+              "content-type": r.headers.get("content-type") || "image/webp",
+              "cache-control": "public, max-age=86400"
+            }
+          });
+        }
+        return new Response("image not found", { status: 404 });
+      } catch (e) {
+        return new Response("image error", { status: 502 });
+      }
     }
 
     // everything else: serve the uploaded static files
