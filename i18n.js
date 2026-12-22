@@ -305,7 +305,10 @@ window.AC_I18N = {
 "svc.emi": "EMI and finance",
 "svc.emi.d": "Approval in 10 minutes",
 "svc.acc": "Accessories",
-"svc.acc.d": "Quality checked"
+"svc.acc.d": "Quality checked",
+"cart.h1": "Your cart",
+"cart.sub": "Review your picks, then send the order on WhatsApp.",
+"cart.note": "Prices change daily. Final price will be confirmed on WhatsApp."
 },
 "kn": {
 "nav.home": "ಹೋಮ್",
@@ -613,6 +616,9 @@ window.AC_I18N = {
 "svc.emi": "ಇಎಂಐ ಮತ್ತು ಫೈನಾನ್ಸ್",
 "svc.emi.d": "10 ನಿಮಿಷದಲ್ಲಿ ಅನುಮೋದನೆ",
 "svc.acc": "ಆಕ್ಸೆಸರೀಸ್",
-"svc.acc.d": "ಗುಣಮಟ್ಟ ಪರೀಕ್ಷಿತ"
+"svc.acc.d": "ಗುಣಮಟ್ಟ ಪರೀಕ್ಷಿತ",
+"cart.h1": "ನಿಮ್ಮ ಕಾರ್ಟ್",
+"cart.sub": "ನಿಮ್ಮ ಆಯ್ಕೆಗಳನ್ನು ನೋಡಿ, ನಂತರ ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಆರ್ಡರ್ ಕಳುಹಿಸಿ.",
+"cart.note": "ಬೆಲೆಗಳು ಪ್ರತಿದಿನ ಬದಲಾಗುತ್ತವೆ. ಅಂತಿಮ ಬೆಲೆ ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ತಿಳಿಸುತ್ತೇವೆ."
 }
 };
