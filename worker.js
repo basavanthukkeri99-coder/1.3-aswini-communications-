@@ -51,7 +51,7 @@ function mapMobile(o) {
     price, mrp: num(o.mrp) || 0,
     colors: (o.colours || "").split("|").map(s => s.trim()).filter(Boolean),
     variants: vlist,
-    photo: (o.photo_url || "").trim().replace(/^assets\/img\//, ""),
+    photo: ((o.photo_url || "").trim().replace(/^assets\/img\//, "")) || (o.slug ? o.slug + "-1.webp" : ""),
     specs: { display: o.display || "", processor: o.processor || "", camera: o.camera || "", battery: o.battery || "", os: o.os || "" },
     popular: truthy(o.featured), inStock: truthy(o.in_stock)
   };

@@ -38,7 +38,7 @@
         '<span class="initials pdp-initials">' + (product.brand || "").slice(0, 2).toUpperCase() + "</span></div>";
     }
     return '<div class="pdp-tile gal0"><img class="pdp-photo" src="' + src +
-      '" alt="" decoding="async"></div>';
+      '" alt="" decoding="async" onerror="this.remove()"></div>';
   }
 
   function render() {
@@ -200,7 +200,7 @@
     fetch("/api/products", { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error("no api"); return r.json(); })
       .catch(function () {
-        return fetch("products.json").then(function (r) { return r.json(); });
+        return fetch("api/products.json").then(function (r) { return r.json(); });
       })
       .then(function (d) {
         if (d && d.products && d.products.length) window.AC_DATA = d.products;

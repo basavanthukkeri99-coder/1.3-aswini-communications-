@@ -410,7 +410,7 @@
       '<a class="product-link" href="product.html?id=' + encodeURIComponent(p.id) + '">' +
       '<div class="product-art" style="background:' + (p.photo ? '#fff' : 'linear-gradient(145deg,' + tintOf(p.brand) + ')') + '">' +
       (p.photo
-        ? '<img class="card-photo" src="' + p.photo + '" alt="" decoding="async">'
+        ? '<img class="card-photo" src="' + p.photo + '" alt="" decoding="async" onerror="this.remove()">'
         : '<div class="ph"></div><span class="initials">' + initialsOf(p.brand) + '</span>') + '</div>' +
       '<div class="product-body">' +
       '<div class="product-brand">' + esc(p.brand) + '</div>' +
@@ -534,7 +534,7 @@
     fetch("/api/products", { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error("no api"); return r.json(); })
       .catch(function () {
-        return fetch("products.json").then(function (r) { return r.json(); });
+        return fetch("api/products.json").then(function (r) { return r.json(); });
       })
       .then(function (d) {
         if (!d) return;
