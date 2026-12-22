@@ -110,7 +110,7 @@ export default {
       // fallback: images come straight from the public GitHub repo
       if (/\.(webp|jpg|jpeg|png|gif|svg)$/i.test(url.pathname)) {
         try {
-          const gh = "https://raw.githubusercontent.com/basavanthukkeri99-coder/1.1-aswini-communications-/main" + url.pathname;
+          const gh = "https://raw.githubusercontent.com/basavanthukkeri99-coder/1.3-aswini-communications-/main" + url.pathname;
           const r = await fetch(gh, { cf: { cacheTtl: 86400 } });
           if (r.ok) {
             return new Response(r.body, {
