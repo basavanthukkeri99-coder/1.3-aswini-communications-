@@ -74,7 +74,12 @@ function mapMobile(o) {
     variants: vlist,
     photo: (function () {
       var p = (o.photo_url || "").trim();
-      if (p && /^https?:/i.test(p)) return p;
+      if (p && /^https?:/i.test(p)) {
+        // Google Drive link -> direct image link
+        var m = p.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || p.match(/[?&]id=([a-zA-Z0-9_-]+)/) || p.match(/\/d\/([a-zA-Z0-9_-]+)/);
+        if (m && /(drive|docs)\.google\.com/i.test(p)) return "https://lh3.googleusercontent.com/d/" + m[1];
+        return p;
+      }
       p = p.replace(/^\/?assets\/img\//, "").replace(/^\//, "");
       if (!p) p = o.slug ? o.slug + "-1.webp" : "";
       return p ? "/img/" + p : "";
