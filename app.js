@@ -199,78 +199,39 @@
       }
 
       if (searchEl) {
-        // suggestions dropdown under the search bar
-        var sugBox = document.createElement("div");
-        sugBox.className = "search-suggest";
-        sugBox.setAttribute("role", "listbox");
-        searchEl.parentNode.appendChild(sugBox);
-
-        function escS(t) { return String(t).replace(/[&<>"]/g, function (c) {
-          return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
-
-        function hideSug() { sugBox.classList.remove("open"); sugBox.innerHTML = ""; }
-
-        function showSug() {
-          var q = searchEl.value.trim().toLowerCase();
-          if (!q) { hideSug(); return; }
-          refresh();
-          var names = [];
-          items.forEach(function (it) {
-            var nm = it.getAttribute("data-name") || "";
-            if (nm.indexOf(q) === -1) return;
-            var label = it.querySelector(".product-name");
-            label = label ? label.textContent.trim() : nm;
-            if (names.indexOf(label) === -1) names.push(label);
-          });
-          names = names.slice(0, 8);
-          if (!names.length) { hideSug(); return; }
-          sugBox.innerHTML = names.map(function (n) {
-            return '<button type="button" class="sug-item" data-sug="' + escS(n) + '">' + escS(n) + "</button>";
-          }).join("");
-          sugBox.classList.add("open");
-        }
-
         searchEl.addEventListener("input", function () {
           state.q = searchEl.value.trim().toLowerCase();
+          // search khaali kiya -> brand chip bhi reset
+          if (!state.q && state.brand) {
+            state.brand = "";
+            var bg = document.querySelector('[data-chipgroup][data-key="brand"]');
+            if (bg) bg.querySelectorAll(".chip").forEach(function (c) {
+              c.classList.toggle("active", !c.getAttribute("data-value"));
+              c.setAttribute("aria-pressed", c.getAttribute("data-value") ? "false" : "true");
+            });
+          }
           apply();
-          showSug();
-        });
-
-        searchEl.addEventListener("focus", function () { showSug(); });
-
-        sugBox.addEventListener("mousedown", function (e) { e.preventDefault(); });
-
-        sugBox.addEventListener("click", function (e) {
-          var b = e.target.closest && e.target.closest("[data-sug]");
-          if (!b) return;
-          var val = b.getAttribute("data-sug");
-          searchEl.value = val;
-          state.q = val.trim().toLowerCase();
-          apply();
-          hideSug();
-          searchEl.blur();
-        });
-
-        searchEl.addEventListener("blur", function () { setTimeout(hideSug, 120); });
-
-        document.addEventListener("click", function (e) {
-          if (e.target !== searchEl && !sugBox.contains(e.target)) hideSug();
         });
       }
 
       chipGroups.forEach(function (group) {
         var key = group.getAttribute("data-key");
-        group.querySelectorAll(".chip").forEach(function (chip) {
-          chip.addEventListener("click", function () {
-            group.querySelectorAll(".chip").forEach(function (c) {
-              c.classList.remove("active");
-              c.setAttribute("aria-pressed", "false");
-            });
-            chip.classList.add("active");
-            chip.setAttribute("aria-pressed", "true");
-            state[key] = chip.getAttribute("data-value") || "";
-            apply();
+        // delegation: chips are rebuilt from the API, so listen on the group
+        group.addEventListener("click", function (e) {
+          var chip = e.target.closest && e.target.closest(".chip");
+          if (!chip || !group.contains(chip)) return;
+          group.querySelectorAll(".chip").forEach(function (c) {
+            c.classList.remove("active");
+            c.setAttribute("aria-pressed", "false");
           });
+          chip.classList.add("active");
+          chip.setAttribute("aria-pressed", "true");
+          state[key] = chip.getAttribute("data-value") || "";
+          if (key === "brand" && state[key] && searchEl) {
+            searchEl.value = state[key];
+            state.q = state[key].toLowerCase();
+          }
+          apply();
         });
       });
 
