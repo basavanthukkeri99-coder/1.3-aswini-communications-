@@ -653,7 +653,7 @@ input[type=range]::-moz-range-thumb{
   .brand-text small{display:none}
 }
 
-/* real product photos - shown when <slug>-1.jpg exists */
+/* real product photos - shown when assets/img/<slug>-1.jpg exists */
 .pdp-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
 
 /* repair price line */
@@ -928,3 +928,41 @@ main,.pdp,.grid,.cat-grid,.promo-row,.svc-row,.products-grid{max-width:100%;box-
 .pdp-stock{margin:.6rem 0 0;font-weight:800;font-size:.9rem}
 .pdp-stock.oos{color:#b91c1c}
 .pdp-stock.low{color:#92400e}
+
+/* ---------- offer strip (all pages) ---------- */
+.offer-strip{background:linear-gradient(90deg,#7c3aed,#db2777 45%,#f97316)}
+.offer-strip a{display:flex;align-items:center;justify-content:center;gap:.55rem;flex-wrap:wrap;
+  padding:.5rem 1rem;color:#fff;text-decoration:none;font-size:.85rem;text-align:center}
+.offer-strip-badge{background:#fff;color:#7c3aed;font-weight:800;font-size:.66rem;letter-spacing:.08em;
+  padding:.18rem .55rem;border-radius:999px;text-transform:uppercase}
+.offer-strip-title{font-weight:800}
+.offer-strip-desc{opacity:.95}
+.offer-strip-more{font-weight:800;text-decoration:underline;white-space:nowrap}
+
+/* ---------- offer popup (home only) ---------- */
+.offer-modal{position:fixed;inset:0;z-index:9997;display:grid;place-items:center;padding:1.1rem;
+  background:rgba(6,12,28,.74);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  opacity:0;transition:opacity .28s ease}
+.offer-modal.open{opacity:1}
+.offer-modal-card{position:relative;width:min(540px,100%);border-radius:30px;overflow:hidden;
+  box-shadow:0 30px 90px rgba(0,0,0,.5);transform:translateY(18px) scale(.97);transition:transform .3s ease}
+.offer-modal.open .offer-modal-card{transform:none}
+.offer-modal-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.offer-modal-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,14,32,.35) 0%,rgba(8,14,32,.72) 55%,rgba(8,14,32,.92) 100%)}
+.offer-modal-body{position:relative;padding:2.2rem 1.5rem 3rem;text-align:center;color:#fff}
+.offer-modal-badge{display:inline-block;background:#fff;color:#db2777;font-weight:900;font-size:.7rem;
+  letter-spacing:.12em;padding:.3rem .8rem;border-radius:999px;text-transform:uppercase;margin-bottom:.8rem}
+.offer-modal-title{font-size:clamp(2.1rem,10vw,3.4rem);font-weight:900;line-height:1.02;letter-spacing:-.02em;
+  text-transform:uppercase;margin:0 0 .7rem;
+  background:linear-gradient(92deg,#fde047,#fb7185 38%,#a78bfa 70%,#34d399);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 14px rgba(0,0,0,.45))}
+.offer-modal-desc{font-size:1rem;line-height:1.5;margin:0 0 1.1rem;color:#e7edff}
+.offer-modal-cta{display:inline-block;background:#fff;color:#0b1b3a;font-weight:800;text-decoration:none;
+  padding:.8rem 1.6rem;border-radius:999px}
+.offer-modal-x{position:absolute;top:.8rem;right:.8rem;width:38px;height:38px;border-radius:50%;
+  border:0;background:rgba(255,255,255,.92);color:#0b1b3a;font-size:1.25rem;line-height:1;cursor:pointer;
+  display:grid;place-items:center;font-family:inherit;z-index:2}
+.offer-modal-skip{position:absolute;bottom:.7rem;left:0;right:0;text-align:center}
+.offer-modal-skip button{background:none;border:0;color:#cbd5e1;font-size:.78rem;text-decoration:underline;
+  cursor:pointer;font-family:inherit}

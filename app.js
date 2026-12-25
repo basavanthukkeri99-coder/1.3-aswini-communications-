@@ -561,16 +561,70 @@
       '</div>';
   }
 
+  function offerStrip(list) {
+    var strip = document.querySelector("[data-offer-strip]");
+    if (!strip) return;
+    if (!list || !list.length) { strip.style.display = "none"; strip.innerHTML = ""; return; }
+    var top = list[0];
+    strip.innerHTML = '<a href="' + esc(top.ctaLink || "offers.html") + '">' +
+      (top.badge ? '<span class="offer-strip-badge">' + esc(top.badge) + '</span>' : '') +
+      '<span class="offer-strip-title">' + esc(top.title) + '</span>' +
+      (top.description ? '<span class="offer-strip-desc">' + esc(top.description) + '</span>' : '') +
+      '<span class="offer-strip-more">' + esc(top.ctaText || "See offers") + ' \u2192</span></a>';
+    strip.style.display = "";
+  }
+
+  function showOfferPopup(list) {
+    if (!list || !list.length) return;
+    if (document.body.getAttribute("data-page") !== "index.html") return;
+    var top = list[0];
+    var key = "ac_offer_" + (top.id || "1");
+    var seen = false;
+    try { seen = sessionStorage.getItem(key) === "1"; } catch (e) {}
+    if (seen) return;
+
+    var modal = document.createElement("div");
+    modal.className = "offer-modal";
+    modal.innerHTML =
+      '<div class="offer-modal-card">' +
+        '<img class="offer-modal-bg" src="offer-bg.jpg" alt="">' +
+        '<div class="offer-modal-shade"></div>' +
+        '<button class="offer-modal-x" type="button" aria-label="Close">\u2715</button>' +
+        '<div class="offer-modal-body">' +
+          (top.badge ? '<span class="offer-modal-badge">' + esc(top.badge) + '</span>' : '') +
+          '<h2 class="offer-modal-title">' + esc(top.title) + '</h2>' +
+          (top.description ? '<p class="offer-modal-desc">' + esc(top.description) + '</p>' : '') +
+          (top.ctaText && top.ctaLink ? '<a class="offer-modal-cta" href="' + esc(top.ctaLink) + '">' + esc(top.ctaText) + '</a>' : '') +
+        '</div>' +
+        '<div class="offer-modal-skip"><button type="button" data-offer-skip>Skip</button></div>' +
+      '</div>';
+    document.body.appendChild(modal);
+
+    function close() {
+      modal.classList.remove("open");
+      try { sessionStorage.setItem(key, "1"); } catch (e) {}
+      setTimeout(function () { if (modal.parentNode) modal.parentNode.removeChild(modal); }, 300);
+    }
+    modal.querySelector(".offer-modal-x").addEventListener("click", close);
+    var sk = modal.querySelector("[data-offer-skip]");
+    if (sk) sk.addEventListener("click", close);
+    modal.addEventListener("click", function (e) { if (e.target === modal) close(); });
+
+    setTimeout(function () { modal.classList.add("open"); }, 1500);
+  }
+
   function renderOffers(list) {
     var box = document.querySelector("[data-offers]");
-    if (!box) return;
     var sec = document.querySelector("[data-offers-section]");
     if (!list || !list.length) {
       if (sec) sec.style.display = "none";
+      if (box) box.innerHTML = "";
+      offerStrip([]);
       return;
     }
-    box.innerHTML = list.map(offerCard).join("");
-    if (sec) sec.style.display = "";
+    if (box) { box.innerHTML = list.map(offerCard).join(""); if (sec) sec.style.display = ""; }
+    offerStrip(list);
+    showOfferPopup(list);
   }
 
   function loadCatalogue() {
