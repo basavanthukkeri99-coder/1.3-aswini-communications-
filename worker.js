@@ -96,7 +96,7 @@ function mapOffer(o) {
     end: (o.end_date || "").trim(),
     priority: num(o.priority),
     ctaText: (o.cta_text || "").trim(),
-    ctaLink: (o.cta_link || "").trim()
+    ctaLink: "offers.html"
   };
 }
 function offerActive(o) {
