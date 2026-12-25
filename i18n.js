@@ -96,8 +96,8 @@ window.AC_I18N = {
 "mob.note": "Stock changes every week. If you do not see what you want, call us. We can usually arrange it.",
 "mob.emi.title": "Buy on EMI",
 "mob.emi.d": "Most phones can be bought on monthly instalments. Use our EMI calculator to see what a phone would cost per month.",
-"acc.h1": "Accessories",
-"acc.sub": "Small things that make a big difference. Protection, power and sound for your phone.",
+"acc.h1": "My account",
+"acc.sub": "Your profile, orders and saved addresses.",
 "acc.note": "Prices vary by model and quality. Call or WhatsApp us for today's rate.",
 "rep.h1": "Repair Services",
 "rep.sub": "Screen, battery, charging, sound, software. Most jobs are finished the same day.",
@@ -308,7 +308,12 @@ window.AC_I18N = {
 "svc.acc.d": "Quality checked",
 "cart.h1": "Your cart",
 "cart.sub": "Review your picks, then send the order on WhatsApp.",
-"cart.note": "Prices change daily. Final price will be confirmed on WhatsApp."
+"cart.note": "Prices change daily. Final price will be confirmed on WhatsApp.",
+"nav.account": "Account",
+"acc.tab.profile": "Profile",
+"acc.tab.orders": "My Orders",
+"acc.tab.addr": "Addresses",
+"acc.tab.cart": "Cart"
 },
 "kn": {
 "nav.home": "ಹೋಮ್",
@@ -406,8 +411,8 @@ window.AC_I18N = {
 "mob.note": "ಸ್ಟಾಕ್ ಪ್ರತಿ ವಾರ ಬದಲಾಗುತ್ತದೆ. ನಿಮಗೆ ಬೇಕಾದದ್ದು ಕಾಣಿಸದಿದ್ದರೆ, ನಮಗೆ ಕರೆ ಮಾಡಿ. ನಾವು ಸಾಮಾನ್ಯವಾಗಿ ಅದನ್ನು ವ್ಯವಸ್ಥೆ ಮಾಡಬಹುದು.",
 "mob.emi.title": "ಇಎಂಐ (EMI) ಮೇಲೆ ಖರೀದಿಸಿ",
 "mob.emi.d": "ಹೆಚ್ಚಿನ ಫೋನ್‌ಗಳನ್ನು ಮಾಸಿಕ ಕಂತುಗಳಲ್ಲಿ ಖರೀದಿಸಬಹುದು. ಫೋನ್‌ನ ಮಾಸಿಕ ವೆಚ್ಚವನ್ನು ನೋಡಲು ನಮ್ಮ ಇಎಂಐ (EMI) ಕ್ಯಾಲ್ಕುಲೇಟರ್ ಬಳಸಿ.",
-"acc.h1": "ಆಕ್ಸೆಸರೀಸ್ (Accessories)",
-"acc.sub": "ದೊಡ್ಡ ಬದಲಾವಣೆ ತರುವ ಸಣ್ಣ ವಸ್ತುಗಳು. ನಿಮ್ಮ ಫೋನ್‌ಗೆ ರಕ್ಷಣೆ, ಪವರ್ ಮತ್ತು ಧ್ವನಿ.",
+"acc.h1": "ನನ್ನ ಖಾತೆ",
+"acc.sub": "ನಿಮ್ಮ ಪ್ರೊಫೈಲ್, ಆರ್ಡರ್ ಮತ್ತು ಸೇವ್ ಮಾಡಿದ ವಿಳಾಸ.",
 "acc.note": "ಬೆಲೆಗಳು ಮಾಡೆಲ್ ಮತ್ತು ಗುಣಮಟ್ಟವನ್ನು ಅವಲಂಬಿಸಿ ಬದಲಾಗುತ್ತವೆ. ಇಂದಿನ ದರಕ್ಕಾಗಿ ನಮಗೆ ಕರೆ ಮಾಡಿ ಅಥವಾ ವಾಟ್ಸಾಪ್ ಮಾಡಿ.",
 "rep.h1": "ರಿಪೇರಿ ಸೇವೆಗಳು",
 "rep.sub": "ಸ್ಕ್ರೀನ್, ಬ್ಯಾಟರಿ, ಚಾರ್ಜಿಂಗ್, ಧ್ವನಿ, ಸಾಫ್ಟ್‌ವೇರ್. ಹೆಚ್ಚಿನ ಕೆಲಸಗಳು ಅದೇ ದಿನ ಮುಗಿಯುತ್ತವೆ.",
@@ -619,6 +624,11 @@ window.AC_I18N = {
 "svc.acc.d": "ಗುಣಮಟ್ಟ ಪರೀಕ್ಷಿತ",
 "cart.h1": "ನಿಮ್ಮ ಕಾರ್ಟ್",
 "cart.sub": "ನಿಮ್ಮ ಆಯ್ಕೆಗಳನ್ನು ನೋಡಿ, ನಂತರ ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಆರ್ಡರ್ ಕಳುಹಿಸಿ.",
-"cart.note": "ಬೆಲೆಗಳು ಪ್ರತಿದಿನ ಬದಲಾಗುತ್ತವೆ. ಅಂತಿಮ ಬೆಲೆ ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ತಿಳಿಸುತ್ತೇವೆ."
+"cart.note": "ಬೆಲೆಗಳು ಪ್ರತಿದಿನ ಬದಲಾಗುತ್ತವೆ. ಅಂತಿಮ ಬೆಲೆ ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ತಿಳಿಸುತ್ತೇವೆ.",
+"nav.account": "ಖಾತೆ",
+"acc.tab.profile": "ಪ್ರೊಫೈಲ್",
+"acc.tab.orders": "ನನ್ನ ಆರ್ಡರ್",
+"acc.tab.addr": "ವಿಳಾಸಗಳು",
+"acc.tab.cart": "ಕಾರ್ಟ್"
 }
 };

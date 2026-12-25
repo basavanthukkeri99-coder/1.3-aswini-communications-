@@ -76,7 +76,7 @@
         "</div>";
     }).join("") + "</div>" +
       '<div class="cart-foot"><div class="cart-total">Total <b>' + inr(total()) + "</b></div>" +
-      '<a class="btn btn-wa" href="' + waLink() + '" target="_blank" rel="noopener">Order on WhatsApp</a>' +
+      '<a class="btn btn-wa" id="cartWa" href="' + waLink() + '" target="_blank" rel="noopener">Order on WhatsApp</a>' +
       '<button class="btn btn-ghost" type="button" data-clear>Clear cart</button></div>';
 
     root.querySelectorAll(".cart-row").forEach(function (row) {
@@ -88,6 +88,30 @@
     });
     var c = root.querySelector("[data-clear]");
     if (c) c.onclick = function () { clear(); render(root); };
+
+    var wa = root.querySelector("#cartWa");
+    if (wa) wa.addEventListener("click", function () {
+      var items = read();
+      if (!items.length) return;
+      var now = new Date();
+      var ord = {
+        id: "AC" + now.getTime().toString().slice(-6),
+        date: now.toLocaleDateString("en-IN") + " " + now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }),
+        status: "Sent on WhatsApp",
+        items: items.map(function (it) { return { name: it.name, ram: it.ram, storage: it.storage, qty: it.qty || 1, price: it.price || 0 }; }),
+        total: total()
+      };
+      if (window.AC_ACCOUNT) window.AC_ACCOUNT.addOrder(ord);
+      else {
+        try {
+          var list = JSON.parse(localStorage.getItem("ac_orders_v1") || "[]");
+          list.unshift(ord);
+          localStorage.setItem("ac_orders_v1", JSON.stringify(list.slice(0, 50)));
+        } catch (e) {}
+      }
+      clear();
+      document.dispatchEvent(new CustomEvent("ac:orders"));
+    });
   }
 
   window.AC_CART = { add: add, remove: remove, setQty: setQty, clear: clear, count: count, items: read, total: total, waLink: waLink };

@@ -653,7 +653,7 @@ input[type=range]::-moz-range-thumb{
   .brand-text small{display:none}
 }
 
-/* real product photos - shown when <slug>-1.jpg exists */
+/* real product photos - shown when assets/img/<slug>-1.jpg exists */
 .pdp-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
 
 /* repair price line */
@@ -865,3 +865,33 @@ main,.pdp,.grid,.cat-grid,.promo-row,.svc-row,.products-grid{max-width:100%;box-
   .cart-qty{grid-area:q;justify-self:start}
   .cart-del{grid-area:d}
 }
+
+/* ---------- account page ---------- */
+.acc-btn{font-size:1.05rem}
+.acc-tabs{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.1rem}
+.acc-tab{padding:.6rem 1.1rem;border-radius:999px;border:1.5px solid var(--line);background:#fff;
+  font-weight:700;font-size:.9rem;color:var(--ink-2);cursor:pointer;text-decoration:none;font-family:inherit}
+.acc-tab.active{background:var(--brand);border-color:var(--brand);color:#fff}
+.acc-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:1.2rem;margin-bottom:1rem}
+.acc-card h3{margin:0 0 .5rem;font-size:1.05rem}
+.acc-card h4{margin:.6rem 0 .6rem;font-size:.95rem}
+.acc-hint{color:var(--muted);font-size:.82rem;margin:0 0 .9rem}
+.acc-field{display:block;margin-bottom:.8rem}
+.acc-field span{display:block;font-size:.8rem;font-weight:700;color:var(--muted);margin-bottom:.3rem}
+.acc-field input{width:100%;padding:.7rem .9rem;border:1.5px solid var(--line);border-radius:12px;
+  font-size:.95rem;font-family:inherit;color:var(--ink);box-sizing:border-box}
+.acc-field input:focus{outline:none;border-color:var(--brand)}
+.acc-ok{color:#16a34a;font-weight:700;margin-left:.8rem;font-size:.9rem}
+.acc-empty{text-align:center;padding:2rem 1rem}
+.acc-order-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem}
+.acc-status{font-size:.75rem;background:#eef2ff;color:#3730a3;padding:.25rem .6rem;border-radius:999px;font-weight:700}
+.acc-date{color:var(--muted);font-size:.78rem;margin:.2rem 0 .7rem}
+.acc-item{display:flex;justify-content:space-between;gap:.6rem;font-size:.88rem;padding:.35rem 0;
+  border-top:1px dashed var(--line)}
+.acc-total{margin-top:.6rem;font-size:.95rem}
+.acc-total b{font-size:1.05rem}
+.acc-addr{display:flex;justify-content:space-between;gap:.8rem;background:var(--soft);border-radius:14px;
+  padding:.9rem 1rem;font-size:.88rem;line-height:1.45;margin-bottom:.6rem}
+.acc-del{border:0;background:transparent;color:#e11d48;font-weight:700;font-size:.8rem;cursor:pointer}
+.acc-sep{border:0;border-top:1px solid var(--line);margin:1rem 0}
+@media(max-width:560px){.acc-card{padding:1rem}}
