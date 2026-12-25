@@ -87,6 +87,7 @@ function mapMobile(o) {
 }
 function mapOffer(o) {
   return {
+    publish: truthy(o.publish),
     id: (o.id || "").trim(),
     title: (o.title || "").trim(),
     description: (o.description || "").trim(),
@@ -99,7 +100,7 @@ function mapOffer(o) {
   };
 }
 function offerActive(o) {
-  if (!truthy(o.publish)) return false;
+  if (!o.publish) return false;
   const t = new Date();
   const day = t.toISOString().slice(0, 10);
   if (o.start && day < o.start) return false;
