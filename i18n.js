@@ -313,7 +313,8 @@ window.AC_I18N = {
 "acc.tab.profile": "Profile",
 "acc.tab.orders": "My Orders",
 "acc.tab.addr": "Addresses",
-"acc.tab.cart": "Cart"
+"acc.tab.cart": "Cart",
+"topstrip": "Fast and Safe Home Delivery Services"
 },
 "kn": {
 "nav.home": "ಹೋಮ್",
@@ -629,6 +630,7 @@ window.AC_I18N = {
 "acc.tab.profile": "ಪ್ರೊಫೈಲ್",
 "acc.tab.orders": "ನನ್ನ ಆರ್ಡರ್",
 "acc.tab.addr": "ವಿಳಾಸಗಳು",
-"acc.tab.cart": "ಕಾರ್ಟ್"
+"acc.tab.cart": "ಕಾರ್ಟ್",
+"topstrip": "ವೇಗ ಮತ್ತು ಸುರಕ್ಷಿತ ಮನೆಗೆ ಡೆಲಿವರಿ ಸೇವೆ"
 }
 };
