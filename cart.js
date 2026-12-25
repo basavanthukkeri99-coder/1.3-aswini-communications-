@@ -52,6 +52,22 @@
         " x" + (it.qty || 1) + " = " + inr((it.price || 0) * (it.qty || 1)));
     });
     lines.push("Total: " + inr(total()));
+
+    try {
+      var pr = JSON.parse(localStorage.getItem("ac_profile_v1") || "null");
+      if (pr && (pr.name || pr.phone)) {
+        lines.push("");
+        lines.push("Name: " + (pr.name || "-"));
+        lines.push("Phone: " + (pr.phone || "-"));
+      }
+      var ad = JSON.parse(localStorage.getItem("ac_addresses_v1") || "[]");
+      if (ad && ad.length) {
+        var a = ad[0];
+        lines.push("Address: " + [a.name, a.line, a.city, a.pin].filter(Boolean).join(", "));
+        if (a.phone) lines.push("Address phone: " + a.phone);
+      }
+    } catch (e) {}
+
     return "https://wa.me/" + num + "?text=" + encodeURIComponent(lines.join("\n"));
   }
 
