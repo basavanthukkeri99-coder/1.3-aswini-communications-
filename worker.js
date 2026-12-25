@@ -33,6 +33,27 @@ const truthy = v => ["TRUE","1","YES","Y"].indexOf(String(v || "").trim().toUppe
 const num = v => { const n = parseFloat(String(v ?? "").replace(/[^0-9.\-]/g, "")); return isNaN(n) ? 0 : n; };
 const bandOf = p => !p ? "" : p < 8000 ? "b1" : p < 15000 ? "b2" : p < 25000 ? "b3" : "b4";
 
+const BRAND_FIX = {
+  "samsung": "Samsung", "vivo": "vivo", "realme": "Realme", "oppo": "OPPO", "redmi": "Redmi",
+  "moto": "Moto", "apple": "Apple", "google": "Google", "xiaomi": "Xiaomi", "oneplus": "OnePlus",
+  "infinix": "Infinix", "tecno": "Tecno", "poco": "POCO", "itel": "itel", "lava": "Lava",
+  "nokia": "Nokia", "micromax": "Micromax", "nothing": "Nothing", "sony": "Sony", "ai+": "Ai+"
+};
+function normBrand(b) {
+  const raw = (b || "").trim();
+  if (!raw) return "";
+  return BRAND_FIX[raw.toLowerCase()] || raw;
+}
+function normName(n, brand) {
+  let name = (n || "").trim();
+  if (!name) return "";
+  const b = normBrand(brand);
+  if (b && name.toLowerCase().startsWith(b.toLowerCase())) {
+    name = b + name.slice(b.length);
+  }
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
 function mapMobile(o) {
   let price = num(o.price);
   const vlist = [];
@@ -47,7 +68,7 @@ function mapMobile(o) {
   }
   if (!price) { for (let k = 1; k <= 4; k++) { const pp = num(o["v" + k + "_price"]); if (pp) { price = pp; break; } } }
   return {
-    id: o.slug, name: o.name, brand: o.brand, band: bandOf(price),
+    id: o.slug, name: normName(o.name, o.brand), brand: normBrand(o.brand), band: bandOf(price),
     price, mrp: num(o.mrp) || 0,
     colors: (o.colours || "").split("|").map(s => s.trim()).filter(Boolean),
     variants: vlist,
