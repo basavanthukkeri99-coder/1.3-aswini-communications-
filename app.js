@@ -199,9 +199,62 @@
       }
 
       if (searchEl) {
+        // suggestions dropdown under the search bar
+        var sugBox = document.createElement("div");
+        sugBox.className = "search-suggest";
+        sugBox.setAttribute("role", "listbox");
+        searchEl.parentNode.appendChild(sugBox);
+
+        function escS(t) { return String(t).replace(/[&<>"]/g, function (c) {
+          return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
+
+        function hideSug() { sugBox.classList.remove("open"); sugBox.innerHTML = ""; }
+
+        function showSug() {
+          var q = searchEl.value.trim().toLowerCase();
+          if (!q) { hideSug(); return; }
+          refresh();
+          var names = [];
+          items.forEach(function (it) {
+            var nm = it.getAttribute("data-name") || "";
+            if (nm.indexOf(q) === -1) return;
+            var label = it.querySelector(".product-name");
+            label = label ? label.textContent.trim() : nm;
+            if (names.indexOf(label) === -1) names.push(label);
+          });
+          names = names.slice(0, 8);
+          if (!names.length) { hideSug(); return; }
+          sugBox.innerHTML = names.map(function (n) {
+            return '<button type="button" class="sug-item" data-sug="' + escS(n) + '">' + escS(n) + "</button>";
+          }).join("");
+          sugBox.classList.add("open");
+        }
+
         searchEl.addEventListener("input", function () {
           state.q = searchEl.value.trim().toLowerCase();
           apply();
+          showSug();
+        });
+
+        searchEl.addEventListener("focus", function () { showSug(); });
+
+        sugBox.addEventListener("mousedown", function (e) { e.preventDefault(); });
+
+        sugBox.addEventListener("click", function (e) {
+          var b = e.target.closest && e.target.closest("[data-sug]");
+          if (!b) return;
+          var val = b.getAttribute("data-sug");
+          searchEl.value = val;
+          state.q = val.trim().toLowerCase();
+          apply();
+          hideSug();
+          searchEl.blur();
+        });
+
+        searchEl.addEventListener("blur", function () { setTimeout(hideSug, 120); });
+
+        document.addEventListener("click", function (e) {
+          if (e.target !== searchEl && !sugBox.contains(e.target)) hideSug();
         });
       }
 
