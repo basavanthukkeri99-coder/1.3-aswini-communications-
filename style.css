@@ -895,3 +895,7 @@ main,.pdp,.grid,.cat-grid,.promo-row,.svc-row,.products-grid{max-width:100%;box-
 .acc-del{border:0;background:transparent;color:#e11d48;font-weight:700;font-size:.8rem;cursor:pointer}
 .acc-sep{border:0;border-top:1px solid var(--line);margin:1rem 0}
 @media(max-width:560px){.acc-card{padding:1rem}}
+
+/* cash on delivery note */
+.acc-cod{text-align:center;font-weight:800;font-size:1.05rem;letter-spacing:.04em;
+  color:var(--ink);margin:1.4rem 0 .4rem;text-transform:uppercase}

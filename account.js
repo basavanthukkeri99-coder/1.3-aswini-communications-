@@ -54,7 +54,8 @@
     if (!list.length) {
       root.innerHTML = '<div class="acc-card acc-empty"><h3>No orders yet</h3>' +
         '<p>When you send an order on WhatsApp, it will be saved here.</p>' +
-        '<a class="btn btn-primary" href="mobiles.html">Browse phones</a></div>';
+        '<a class="btn btn-primary" href="mobiles.html">Browse phones</a></div>' +
+        '<p class="acc-cod">ONLY CASH ON DELIVERY</p>';
       return;
     }
     root.innerHTML = list.map(function (o) {
@@ -67,7 +68,7 @@
             inr((it.price || 0) * (it.qty || 1)) + '</b></div>';
         }).join("") +
         '<div class="acc-total">Total <b>' + inr(o.total) + '</b></div></div>';
-    }).join("");
+    }).join("") + '<p class="acc-cod">ONLY CASH ON DELIVERY</p>';
   }
 
   function renderAddress(root) {

@@ -174,6 +174,28 @@
         '<a class="btn btn-wa" href="https://wa.me/' + window.AC.whatsapp + "?text=" + encodeURIComponent(waText) + '" target="_blank" rel="noopener" data-wa-link>' +
         esc(L("pd.order", "Order")) + "</a></div>";
 
+    root.querySelectorAll("[data-wa-link]").forEach(function (a) {
+      a.addEventListener("click", function () {
+        var act = root.querySelector(".variant.active");
+        var vi = act ? +act.getAttribute("data-variant") : 0;
+        var v = p.variants[vi] || { price: p.price };
+        var now = new Date();
+        var ord = {
+          id: "AC" + now.getTime().toString().slice(-6),
+          date: now.toLocaleDateString("en-IN") + " " + now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }),
+          status: "Sent on WhatsApp",
+          items: [{ name: p.name, ram: v.ram || "", storage: v.storage || "", qty: 1, price: v.price || p.price }],
+          total: v.price || p.price
+        };
+        try {
+          var list = JSON.parse(localStorage.getItem("ac_orders_v1") || "[]");
+          list.unshift(ord);
+          localStorage.setItem("ac_orders_v1", JSON.stringify(list.slice(0, 50)));
+          document.dispatchEvent(new CustomEvent("ac:orders"));
+        } catch (e) {}
+      });
+    });
+
     var addBtn = document.getElementById("pdpAddCart");
     if (addBtn && window.AC_CART) {
       addBtn.addEventListener("click", function () {
