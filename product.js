@@ -156,6 +156,8 @@
                 (off ? '<span class="off">' + off + "% " + esc(L("pd.off", "off")) + "</span>" : "")
               : '<span class="now ask" data-i18n="price.ask">' + esc(L("price.ask", "Call for price")) + "</span>") +
             "</div>" +
+          ((p.freeWith && p.freeWith.length) ? '<div class="pdp-block"><h3>Free with this phone</h3><p class="pdp-free">' + esc(p.freeWith.join(", ")) + '</p></div>' : '') +
+          (p.stockQty === 0 ? '<p class="pdp-stock oos">Out of stock</p>' : (p.stockQty > 0 && p.stockQty <= 2 ? '<p class="pdp-stock low">Only ' + p.stockQty + ' left</p>' : '')) +
           (variants ? '<div class="pdp-block"><h3>' + esc(L("pd.variants", "Variants")) + '</h3><div class="variants">' + variants + "</div></div>" : "") +
           (colours ? '<div class="pdp-block"><h3>' + esc(L("pd.colours", "Colours")) + '</h3><div class="colours">' + colours + "</div></div>" : "") +
           (highlights ? '<div class="pdp-block"><h3>' + esc(L("pd.highlights", "Highlights")) + '</h3><ul class="highlights">' + highlights + "</ul></div>" : "") +

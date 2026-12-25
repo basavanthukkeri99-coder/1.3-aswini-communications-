@@ -57,7 +57,7 @@ function normName(n, brand) {
 function mapMobile(o) {
   let price = num(o.price);
   const vlist = [];
-  for (let i = 1; i <= 4; i++) {
+  for (let i = 1; i <= 5; i++) {
     const ram = (o["v" + i + "_ram"] || "").trim();
     const sto = (o["v" + i + "_storage"] || "").trim();
     const pr = num(o["v" + i + "_price"]);
@@ -66,7 +66,7 @@ function mapMobile(o) {
     if (show !== undefined && String(show).trim() !== "" && !truthy(show)) continue;
     vlist.push({ ram, storage: sto, price: pr || price });
   }
-  if (!price) { for (let k = 1; k <= 4; k++) { const pp = num(o["v" + k + "_price"]); if (pp) { price = pp; break; } } }
+  if (!price) { for (let k = 1; k <= 5; k++) { const pp = num(o["v" + k + "_price"]); if (pp) { price = pp; break; } } }
   return {
     id: o.slug, name: normName(o.name, o.brand), brand: normBrand(o.brand), band: bandOf(price),
     price, mrp: num(o.mrp) || 0,
@@ -80,8 +80,31 @@ function mapMobile(o) {
       return p ? "/img/" + p : "";
     })(),
     specs: { display: o.display || "", processor: o.processor || "", camera: o.camera || "", battery: o.battery || "", os: o.os || "" },
+    freeWith: (o.free_with || "").split("|").map(s => s.trim()).filter(Boolean),
+    stockQty: num(o.stock_qty),
     popular: truthy(o.featured), inStock: truthy(o.in_stock)
   };
+}
+function mapOffer(o) {
+  return {
+    id: (o.id || "").trim(),
+    title: (o.title || "").trim(),
+    description: (o.description || "").trim(),
+    badge: (o.badge || "").trim(),
+    start: (o.start_date || "").trim(),
+    end: (o.end_date || "").trim(),
+    priority: num(o.priority),
+    ctaText: (o.cta_text || "").trim(),
+    ctaLink: (o.cta_link || "").trim()
+  };
+}
+function offerActive(o) {
+  if (!truthy(o.publish)) return false;
+  const t = new Date();
+  const day = t.toISOString().slice(0, 10);
+  if (o.start && day < o.start) return false;
+  if (o.end && day > o.end) return false;
+  return true;
 }
 function mapAccessory(o) {
   return { id: o.slug, name: o.name, category: o.category || "", price: num(o.price), inStock: truthy(o.in_stock) };
@@ -106,14 +129,18 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === "/api/products") {
-      const [m, a, r] = await Promise.all([
-        grab(BASE + "Mobiles"), grab(BASE + "Accessories"), grab(BASE + "Repairs")
+      const [m, a, r, f] = await Promise.all([
+        grab(BASE + "Mobiles"), grab(BASE + "Accessories"), grab(BASE + "Repairs"), grab(BASE + "Offers")
       ]);
       const data = {
         updated: new Date().toISOString(),
         products: toObjects(parseCSV(m)).filter(o => truthy(o.publish) && o.slug && o.name).map(mapMobile),
         accessories: hasColumn(a, "category") ? toObjects(parseCSV(a)).filter(o => truthy(o.publish) && o.slug && o.name).map(mapAccessory) : [],
-        repairs: hasColumn(r, "description") ? toObjects(parseCSV(r)).filter(o => truthy(o.publish) && o.slug && o.name).map(mapRepair) : []
+        repairs: hasColumn(r, "description") ? toObjects(parseCSV(r)).filter(o => truthy(o.publish) && o.slug && o.name).map(mapRepair) : [],
+        offers: hasColumn(f, "title")
+          ? toObjects(parseCSV(f)).map(mapOffer).filter(o => o.id && o.title && offerActive(o))
+              .sort((x, y) => (x.priority || 99) - (y.priority || 99))
+          : []
       };
       return new Response(JSON.stringify(data), {
         headers: {

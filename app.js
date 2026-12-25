@@ -432,7 +432,11 @@
       '<h3 class="product-name">' + esc(p.name) + '</h3>' +
       '<div class="product-meta">' +
       (bandKey ? '<span class="tag" data-i18n="' + bandKey + '"></span>' : '') +
-      (p.popular ? '<span class="tag hot" data-i18n="tag.popular"></span>' : '') + '</div>' +
+      (p.popular ? '<span class="tag hot" data-i18n="tag.popular"></span>' : '') +
+      ((p.freeWith && p.freeWith.length) ? '<span class="tag gift">Free: ' + esc(p.freeWith.join(", ")) + '</span>' : '') +
+      (p.stockQty === 0 ? '<span class="tag oos">Out of stock</span>' : '') +
+      (p.stockQty > 0 && p.stockQty <= 2 ? '<span class="tag low">Only ' + p.stockQty + ' left</span>' : '') +
+      '</div>' +
       '<div class="price-row">' +
       (hasPrice ? '<span class="p-now">' + inr(p.price) + '</span>' : '<span class="p-ask" data-i18n="price.ask"></span>') +
       (hasPrice && p.mrp > p.price ? '<span class="p-mrp">' + inr(p.mrp) + '</span>' : '') +
@@ -545,12 +549,37 @@
     setTimeout(function () { b.classList.remove("added"); }, 900);
   });
 
+  function offerCard(o) {
+    return '<div class="offer-card">' +
+      (o.badge ? '<span class="offer-badge">' + esc(o.badge) + '</span>' : '') +
+      '<h3>' + esc(o.title) + '</h3>' +
+      (o.description ? '<p>' + esc(o.description) + '</p>' : '') +
+      ((o.start || o.end) ? '<small class="offer-date">' +
+        esc(o.start || "") + (o.start && o.end ? " - " : "") + esc(o.end || "") + '</small>' : '') +
+      (o.ctaText && o.ctaLink ? '<a class="btn btn-primary btn-sm" href="' + esc(o.ctaLink) + '">' +
+        esc(o.ctaText) + '</a>' : '') +
+      '</div>';
+  }
+
+  function renderOffers(list) {
+    var box = document.querySelector("[data-offers]");
+    if (!box) return;
+    var sec = document.querySelector("[data-offers-section]");
+    if (!list || !list.length) {
+      if (sec) sec.style.display = "none";
+      return;
+    }
+    box.innerHTML = list.map(offerCard).join("");
+    if (sec) sec.style.display = "";
+  }
+
   function loadCatalogue() {
     var grid = document.querySelector('[data-catalog="mobiles"]');
     var accGrid = document.querySelector('[data-catalog="acc"]');
     var repGrid = document.querySelector('[data-repairs]');
     var featuredBox = document.querySelector('[data-featured]');
-    if (!grid && !accGrid && !repGrid && !featuredBox) return;
+    var offersBox = document.querySelector("[data-offers]");
+    if (!grid && !accGrid && !repGrid && !featuredBox && !offersBox) return;
     fetch("/api/products", { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error("no api"); return r.json(); })
       .catch(function () {
@@ -570,6 +599,7 @@
           rebuildBrands(d.products);
           renderFeatured(d.products);
         }
+        renderOffers(d.offers || []);
         applyLang(lang, false);
         if (window.AC_APPLY) {
           Object.keys(window.AC_APPLY).forEach(function (k) { window.AC_APPLY[k](); });
