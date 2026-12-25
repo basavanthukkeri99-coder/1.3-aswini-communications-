@@ -511,6 +511,12 @@
   }
 
   document.addEventListener("click", function (e) {
+    // tap anywhere on a product card -> open the product page
+    var card = e.target.closest && e.target.closest("[data-item]");
+    if (card && !e.target.closest("a, button")) {
+      var link = card.querySelector("a.product-link");
+      if (link) { location.href = link.getAttribute("href"); return; }
+    }
     var b = e.target.closest && e.target.closest("[data-add]");
     if (!b || !window.AC_CART) return;
     e.preventDefault();
@@ -534,7 +540,7 @@
     fetch("/api/products", { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error("no api"); return r.json(); })
       .catch(function () {
-        return fetch("api/products.json").then(function (r) { return r.json(); });
+        return fetch("products.json").then(function (r) { return r.json(); });
       })
       .then(function (d) {
         if (!d) return;
