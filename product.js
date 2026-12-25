@@ -118,7 +118,27 @@
         "</div></div></a>";
     }).join("");
 
-    var waText = (window.AC_WA_LANG === "kn" ? "\u0ca8\u0cae\u0cb8\u0ccd\u0c95\u0cbe\u0cb0, \u0c88 \u0cab\u0ccb\u0ca8\u0ccd\u0ca8 \u0cac\u0c97\u0ccd\u0c97\u0cc6 \u0cae\u0cbe\u0cb9\u0cbf\u0ca4\u0cbf \u0cac\u0cc7\u0c95\u0cc1: " : "Hello, I would like to know more about this phone: ") + p.name;
+    function waDetails(v) {
+      var lines = ["Hello, I would like to order:"];
+      lines.push(p.name + (v && v.ram ? " - " + v.ram + " + " + v.storage : "") +
+        (v && v.price ? " = " + inr(v.price) : ""));
+      try {
+        var pr = JSON.parse(localStorage.getItem("ac_profile_v1") || "null");
+        if (pr && (pr.name || pr.phone)) {
+          lines.push("");
+          lines.push("Name: " + (pr.name || "-"));
+          lines.push("Phone: " + (pr.phone || "-"));
+        }
+        var ad = JSON.parse(localStorage.getItem("ac_addresses_v1") || "[]");
+        if (ad && ad.length) {
+          var a = ad[0];
+          lines.push("Address: " + [a.name, a.line, a.city, a.pin].filter(Boolean).join(", "));
+          if (a.phone) lines.push("Address phone: " + a.phone);
+        }
+      } catch (e) {}
+      return lines.join("\n");
+    }
+    var waText = waDetails(p.variants[0] || { price: p.price });
 
     root.innerHTML =
       '<div class="pdp">' +
@@ -140,7 +160,7 @@
           (colours ? '<div class="pdp-block"><h3>' + esc(L("pd.colours", "Colours")) + '</h3><div class="colours">' + colours + "</div></div>" : "") +
           (highlights ? '<div class="pdp-block"><h3>' + esc(L("pd.highlights", "Highlights")) + '</h3><ul class="highlights">' + highlights + "</ul></div>" : "") +
           '<div class="pdp-cta">' +
-            '<a class="btn btn-wa btn-block" href="https://wa.me/' + window.AC.whatsapp + "?text=" + encodeURIComponent(waText) + '" target="_blank" rel="noopener">' +
+            '<a class="btn btn-wa btn-block" href="https://wa.me/' + window.AC.whatsapp + "?text=" + encodeURIComponent(waText) + '" target="_blank" rel="noopener" data-wa-link>' +
               esc(L("pd.waorder", "Order on WhatsApp")) + "</a>" +
             '<a class="btn btn-ghost btn-block" href="tel:' + window.AC.phoneRaw + '">' + esc(L("pd.callorder", "Call to order")) + " " + esc(window.AC.phoneDisplay) + "</a>" +
           "</div>" +
@@ -151,7 +171,7 @@
       (simHtml ? '<section class="pdp-similar"><h2>' + esc(L("pd.similar", "Similar products")) + '</h2><div class="grid g-4">' + simHtml + "</div></section>" : "") +
       '<div class="pdp-bar"><div><span class="bar-price">' + (p.price > 0 ? inr(p.price) : esc(L("price.ask", "Call for price"))) + "</span><small>" + esc(p.name) + "</small></div>" +
         '<button class="btn btn-cart" type="button" id="pdpAddCart">Add to cart</button>' +
-        '<a class="btn btn-wa" href="https://wa.me/' + window.AC.whatsapp + "?text=" + encodeURIComponent(waText) + '" target="_blank" rel="noopener">' +
+        '<a class="btn btn-wa" href="https://wa.me/' + window.AC.whatsapp + "?text=" + encodeURIComponent(waText) + '" target="_blank" rel="noopener" data-wa-link>' +
         esc(L("pd.order", "Order")) + "</a></div>";
 
     var addBtn = document.getElementById("pdpAddCart");
@@ -182,6 +202,9 @@
         if (bar) bar.textContent = inr(v.price);
         var mrp = root.querySelector(".pdp-price .mrp");
         if (mrp && p.mrp > v.price) mrp.textContent = inr(p.mrp);
+        root.querySelectorAll("[data-wa-link]").forEach(function (a) {
+          a.setAttribute("href", "https://wa.me/" + window.AC.whatsapp + "?text=" + encodeURIComponent(waDetails(v)));
+        });
       });
     });
     root.querySelectorAll("[data-colour]").forEach(function (b) {
@@ -200,7 +223,7 @@
     fetch("/api/products", { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error("no api"); return r.json(); })
       .catch(function () {
-        return fetch("api/products.json").then(function (r) { return r.json(); });
+        return fetch("products.json").then(function (r) { return r.json(); });
       })
       .then(function (d) {
         if (d && d.products && d.products.length) window.AC_DATA = d.products;
