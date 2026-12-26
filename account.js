@@ -58,8 +58,9 @@
         '<p class="acc-cod">ONLY CASH ON DELIVERY</p>';
       return;
     }
-    root.innerHTML = list.map(function (o) {
-      return '<div class="acc-card"><div class="acc-order-head"><b>Order ' + esc(o.id) + '</b>' +
+    root.innerHTML = list.map(function (o, i) {
+      return '<button type="button" class="acc-card acc-order-btn" data-order="' + i + '">' +
+        '<div class="acc-order-head"><b>Order ' + esc(o.id) + '</b>' +
         '<span class="acc-status">' + esc(o.status || "Sent on WhatsApp") + '</span></div>' +
         '<div class="acc-date">' + esc(o.date) + '</div>' +
         o.items.map(function (it) {
@@ -67,8 +68,56 @@
             (it.ram ? " - " + esc(it.ram) + " + " + esc(it.storage) : "") + ' x' + (it.qty || 1) + '</span><b>' +
             inr((it.price || 0) * (it.qty || 1)) + '</b></div>';
         }).join("") +
-        '<div class="acc-total">Total <b>' + inr(o.total) + '</b></div></div>';
+        '<div class="acc-total">Total <b>' + inr(o.total) + '</b></div>' +
+        '<div class="acc-view">View full details \u203A</div></button>';
     }).join("") + '<p class="acc-cod">ONLY CASH ON DELIVERY</p>';
+
+    root.querySelectorAll("[data-order]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var i = +b.getAttribute("data-order");
+        var o = orders()[i];
+        if (o) renderOrderDetail(root, o);
+      });
+    });
+  }
+
+  function renderOrderDetail(root, o) {
+    var p = profile();
+    var a = addresses()[0] || null;
+    var itemHtml = o.items.map(function (it) {
+      return '<div class="acc-item"><span>' + esc(it.name) +
+        (it.ram ? " - " + esc(it.ram) + " + " + esc(it.storage) : "") +
+        ' <small>x' + (it.qty || 1) + '</small></span><b>' +
+        inr((it.price || 0) * (it.qty || 1)) + '</b></div>';
+    }).join("");
+
+    root.innerHTML =
+      '<div class="acc-card acc-detail">' +
+        '<button type="button" class="acc-back" data-back>\u2039 Back to orders</button>' +
+        '<h3>Order ' + esc(o.id) + '</h3>' +
+        '<span class="acc-status">' + esc(o.status || "Sent on WhatsApp") + '</span>' +
+
+        '<div class="acc-detail-row"><span>Order date</span><b>' + esc(o.date) + '</b></div>' +
+        '<div class="acc-detail-row"><span>Delivery</span><b>In 2 days</b></div>' +
+        '<div class="acc-detail-row"><span>Payment</span><b>Cash on delivery</b></div>' +
+
+        '<hr class="acc-sep"><h4>Mobile details</h4>' + itemHtml +
+        '<div class="acc-total">Total <b>' + inr(o.total) + '</b></div>' +
+
+        '<hr class="acc-sep"><h4>Delivery details</h4>' +
+        (p.name || p.phone ? '<div class="acc-detail-row"><span>Name</span><b>' + esc(p.name || "-") + '</b></div>' +
+          '<div class="acc-detail-row"><span>Phone</span><b>' + esc(p.phone || "-") + '</b></div>' : '') +
+        (a ? '<div class="acc-detail-row"><span>Address</span><b>' + esc([a.name, a.line, a.city, a.pin].filter(Boolean).join(", ")) + '</b></div>' : '') +
+
+        '<hr class="acc-sep"><h4>Contact us</h4>' +
+        '<div class="acc-detail-row"><span>Call</span><a href="tel:+919945537853"><b>+91 99455 37853</b></a></div>' +
+        '<div class="acc-detail-row"><span>WhatsApp</span><a href="https://wa.me/919945537853" target="_blank" rel="noopener"><b>Chat on WhatsApp</b></a></div>' +
+        '<p class="acc-hint">Any question about this order? Call or message us any time.</p>' +
+      '</div>' +
+      '<p class="acc-cod">ONLY CASH ON DELIVERY</p>';
+
+    var back = root.querySelector("[data-back]");
+    if (back) back.addEventListener("click", function () { renderOrders(root); });
   }
 
   function renderAddress(root) {
