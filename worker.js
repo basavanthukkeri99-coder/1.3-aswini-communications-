@@ -77,7 +77,13 @@ async function runPush(env) {
 
   for (const r of rows) {
     const id = (r.id || r.title || "").trim();
-    if (!id || sent.indexOf(id) > -1) continue;
+    if (!id) continue;
+    // id + text ka hash - text badla to dobara bhej dega
+    const sig = [id, (r.title || "").trim(), (r.message || "").trim(), (r.link || "").trim()].join("|");
+    let h = 5381;
+    for (let i = 0; i < sig.length; i++) h = ((h * 33) ^ sig.charCodeAt(i)) >>> 0;
+    const key = id + "#" + h;
+    if (sent.indexOf(key) > -1) continue;
 
     const msg = {
       title: (r.title || "Ashwini Communications").trim(),
@@ -96,7 +102,7 @@ async function runPush(env) {
       if (st === 404 || st === 410) await env.PUSH.delete(k.name);
       else n++;
     }
-    sent.push(id);
+    sent.push(key);
   }
   await env.PUSH.put("sent_ids", JSON.stringify(sent.slice(-300)));
   return { ok: true, sent: n };
@@ -291,6 +297,12 @@ export default {
         if (st >= 200 && st < 300) n++; else fail++;
       }
       return new Response(JSON.stringify({ ok: true, delivered: n, failed: fail, subs: list.keys.length }), {
+        headers: { "content-type": "application/json" }
+      });
+    }
+    if (url.pathname === "/api/push/reset") {
+      try { await env.PUSH.put("sent_ids", "[]"); } catch (e) {}
+      return new Response(JSON.stringify({ ok: true, reset: true }), {
         headers: { "content-type": "application/json" }
       });
     }
