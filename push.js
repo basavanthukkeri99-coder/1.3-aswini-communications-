@@ -40,7 +40,7 @@
     box.className = "push-prompt";
     box.innerHTML =
       '<div class="push-prompt-in">' +
-        '<div><b>Offers aur naye phone ki jaankari</b><small>Ek baar allow karo, phir offer aate hi notification milega.</small></div>' +
+        '<div><b>Offers and new phone updates</b><small>Allow once and you will get a notification whenever a new offer is posted.</small></div>' +
         '<div class="push-prompt-btns">' +
           '<button type="button" class="btn btn-primary btn-sm" data-push-allow>Allow</button>' +
           '<button type="button" class="push-prompt-no" data-push-no>Not now</button>' +
