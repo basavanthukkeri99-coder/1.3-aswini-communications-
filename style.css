@@ -981,3 +981,16 @@ main,.pdp,.grid,.cat-grid,.promo-row,.svc-row,.products-grid{max-width:100%;box-
 .acc-detail-row span{color:var(--muted)}
 .acc-detail-row b{text-align:right}
 .acc-detail-row a{color:var(--brand);text-decoration:none}
+
+/* ---------- push notification prompt ---------- */
+.push-prompt{position:fixed;left:.75rem;right:.75rem;bottom:.9rem;z-index:9990;
+  transform:translateY(140%);transition:transform .35s ease;pointer-events:none}
+.push-prompt.show{transform:none;pointer-events:auto}
+.push-prompt-in{background:#fff;border:1.5px solid var(--line);border-radius:18px;
+  box-shadow:0 16px 40px rgba(11,27,58,.18);padding:.9rem 1rem;display:flex;gap:.8rem;
+  align-items:center;justify-content:space-between;flex-wrap:wrap}
+.push-prompt-in b{display:block;font-size:.9rem}
+.push-prompt-in small{display:block;color:var(--muted);font-size:.76rem;line-height:1.35}
+.push-prompt-btns{display:flex;align-items:center;gap:.5rem}
+.push-prompt-no{background:none;border:0;color:var(--muted);font-size:.78rem;text-decoration:underline;
+  cursor:pointer;font-family:inherit}

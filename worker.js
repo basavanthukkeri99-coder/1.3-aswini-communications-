@@ -7,6 +7,101 @@
 const SHEET_ID = "1ONruSD9XQ9LbX0_bT2sDMDSGLCBaGp-D";
 const BASE = "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?tqx=out:csv&sheet=";
 
+const VAPID_PUBLIC = "BItHRqRT9FdDNAhEHKTqgG5i0bYAghtUOlAI5Sab34kxbZFRM6inPzAmWQnnVMc9XhWDAKk7gHRK5EMQVnjpKRk";
+const VAPID_PRIVATE = "klqSwkfTyDxCWm3vn9FCayLhWxKb41Qzw1VjfcncZqg";
+const VAPID_SUB = "https://ashwini-communications.digipresence.workers.dev";
+
+function b64url(buf) {
+  let s = "";
+  const b = new Uint8Array(buf);
+  for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function b64urlToBytes(t) {
+  t = t.replace(/-/g, "+").replace(/_/g, "/");
+  while (t.length % 4) t += "=";
+  const bin = atob(t);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function vapidKey() {
+  const pub = b64urlToBytes(VAPID_PUBLIC);
+  const x = b64url(pub.slice(1, 33));
+  const y = b64url(pub.slice(33, 65));
+  return crypto.subtle.importKey(
+    "jwk",
+    { kty: "EC", crv: "P-256", x, y, d: VAPID_PRIVATE, ext: true },
+    { name: "ECDSA", namedCurve: "P-256" },
+    false, ["sign"]
+  );
+}
+async function vapidJwt(endpoint) {
+  const key = await vapidKey();
+  const header = b64url(new TextEncoder().encode(JSON.stringify({ typ: "JWT", alg: "ES256" })));
+  const payload = b64url(new TextEncoder().encode(JSON.stringify({
+    aud: new URL(endpoint).origin,
+    exp: Math.floor(Date.now() / 1000) + 12 * 3600,
+    sub: VAPID_SUB
+  })));
+  const data = new TextEncoder().encode(header + "." + payload);
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, data);
+  return header + "." + payload + "." + b64url(sig);
+}
+async function sendPush(sub, env) {
+  try {
+    const jwt = await vapidJwt(sub.endpoint);
+    const res = await fetch(sub.endpoint, {
+      method: "POST",
+      headers: {
+        "TTL": "86400",
+        "Authorization": "vapid t=" + jwt + ", k=" + VAPID_PUBLIC
+      }
+    });
+    return res.status;
+  } catch (e) {
+    return 0;
+  }
+}
+async function runPush(env) {
+  if (!env || !env.PUSH) return { ok: false, why: "no kv" };
+  const csv = await grab(BASE + "Push");
+  if (!csv) return { ok: false, why: "no sheet" };
+  const rows = toObjects(parseCSV(csv)).filter(o => truthy(o.send) && (o.title || o.message));
+  if (!rows.length) return { ok: true, sent: 0 };
+
+  let sent = [];
+  try { sent = JSON.parse((await env.PUSH.get("sent_ids")) || "[]"); } catch (e) {}
+  const list = await env.PUSH.list({ prefix: "sub:" });
+  let n = 0;
+
+  for (const r of rows) {
+    const id = (r.id || r.title || "").trim();
+    if (!id || sent.indexOf(id) > -1) continue;
+
+    const msg = {
+      title: (r.title || "Ashwini Communications").trim(),
+      message: (r.message || "").trim(),
+      link: (r.link || "offers.html").trim()
+    };
+    await env.PUSH.put("latest", JSON.stringify(msg));
+
+    for (const k of list.keys) {
+      const raw = await env.PUSH.get(k.name);
+      if (!raw) continue;
+      let sub = null;
+      try { sub = JSON.parse(raw); } catch (e) {}
+      if (!sub || !sub.endpoint) continue;
+      const st = await sendPush(sub, env);
+      if (st === 404 || st === 410) await env.PUSH.delete(k.name);
+      else n++;
+    }
+    sent.push(id);
+  }
+  await env.PUSH.put("sent_ids", JSON.stringify(sent.slice(-300)));
+  return { ok: true, sent: n };
+}
+
 function parseCSV(text) {
   const rows = []; let row = [], field = "", inQ = false;
   for (let i = 0; i < text.length; i++) {
@@ -131,6 +226,10 @@ function hasColumn(csv, col) {
 }
 
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runPush(env));
+  },
+
   async fetch(request, env) {
     const url = new URL(request.url);
 
@@ -155,6 +254,30 @@ export default {
           "access-control-allow-origin": "*"
         }
       });
+    }
+
+    // ---- push notifications ----
+    if (url.pathname === "/api/push/subscribe" && request.method === "POST") {
+      try {
+        const sub = await request.json();
+        if (!sub || !sub.endpoint) return new Response("bad", { status: 400 });
+        const key = "sub:" + (sub.endpoint.split("/").pop() || "").slice(0, 60);
+        await env.PUSH.put(key, JSON.stringify(sub));
+        return new Response(JSON.stringify({ ok: true }), { headers: { "content-type": "application/json" } });
+      } catch (e) {
+        return new Response("error", { status: 500 });
+      }
+    }
+    if (url.pathname === "/api/push/latest") {
+      let latest = {};
+      try { latest = JSON.parse((await env.PUSH.get("latest")) || "{}"); } catch (e) {}
+      return new Response(JSON.stringify(latest), {
+        headers: { "content-type": "application/json", "cache-control": "no-store" }
+      });
+    }
+    if (url.pathname === "/api/push/run") {
+      const r = await runPush(env);
+      return new Response(JSON.stringify(r), { headers: { "content-type": "application/json" } });
     }
 
     // images go through /img/ so the worker always handles them

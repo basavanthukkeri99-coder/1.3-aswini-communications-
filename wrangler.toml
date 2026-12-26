@@ -6,3 +6,10 @@ compatibility_date = "2026-12-01"
 directory = "."
 binding = "ASSETS"
 run_worker_first = true
+
+[[kv_namespaces]]
+binding = "PUSH"
+id = "0aa02e61501142acbc6fd92355c1bbca"
+
+[triggers]
+crons = ["*/5 * * * *"]
