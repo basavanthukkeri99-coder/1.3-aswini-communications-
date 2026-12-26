@@ -227,9 +227,15 @@
           chip.classList.add("active");
           chip.setAttribute("aria-pressed", "true");
           state[key] = chip.getAttribute("data-value") || "";
-          if (key === "brand" && state[key] && searchEl) {
-            searchEl.value = state[key];
-            state.q = state[key].toLowerCase();
+          if (key === "brand" && searchEl) {
+            if (state[key]) {
+              searchEl.value = state[key];
+              state.q = state[key].toLowerCase();
+            } else if (state.q) {
+              // "All" chip -> search bar bhi khaali karo
+              searchEl.value = "";
+              state.q = "";
+            }
           }
           apply();
         });
