@@ -4,15 +4,14 @@ self.addEventListener("activate", function (e) { e.waitUntil(self.clients.claim(
 
 self.addEventListener("push", function (e) {
   e.waitUntil((async function () {
-    var d = null;
-    try { if (e.data) d = e.data.json(); } catch (err) {}
-    if (!d || !d.title) {
-      try {
-        var r = await fetch("/api/push/latest", { cache: "no-store" });
-        if (r.ok) d = await r.json();
-      } catch (err) {}
-    }
-    if (!d) d = { title: "Ashwini Communications", message: "New offer is live. Tap to see.", link: "offers.html" };
+    var d = { title: "Ashwini Communications", message: "New offer is live. Tap to see.", link: "offers.html" };
+    try {
+      var r = await fetch("/api/push/latest", { cache: "no-store" });
+      if (r.ok) {
+        var j = await r.json();
+        if (j && j.title) d = Object.assign(d, j);
+      }
+    } catch (err) {}
     await self.registration.showNotification(d.title || "Ashwini Communications", {
       body: d.message || "",
       icon: "favicon.svg",

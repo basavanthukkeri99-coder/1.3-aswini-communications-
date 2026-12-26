@@ -48,58 +48,16 @@ async function vapidJwt(endpoint) {
   const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, data);
   return header + "." + payload + "." + b64url(sig);
 }
-function cat() {
-  let len = 0;
-  for (let i = 0; i < arguments.length; i++) len += arguments[i].length;
-  const out = new Uint8Array(len);
-  let off = 0;
-  for (let i = 0; i < arguments.length; i++) { out.set(arguments[i], off); off += arguments[i].length; }
-  return out;
-}
-async function hkdf(salt, ikm, info, len) {
-  const key = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
-  return new Uint8Array(await crypto.subtle.deriveBits(
-    { name: "HKDF", hash: "SHA-256", salt, info }, key, len * 8));
-}
-async function encryptPayload(sub, text) {
-  const enc = new TextEncoder();
-  const uaPub = b64urlToBytes(sub.keys.p256dh);
-  const authSecret = b64urlToBytes(sub.keys.auth);
-  const ecdh = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
-  const asPub = new Uint8Array(await crypto.subtle.exportKey("raw", ecdh.publicKey));
-  const uaKey = await crypto.subtle.importKey("raw", uaPub, { name: "ECDH", namedCurve: "P-256" }, false, []);
-  const shared = new Uint8Array(await crypto.subtle.deriveBits(
-    { name: "ECDH", public: uaKey }, ecdh.privateKey, 256));
-
-  const info = cat(enc.encode("WebPush: info\u0000"), uaPub, asPub);
-  const ikm = await hkdf(authSecret, shared, info, 32);
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const cek = await hkdf(salt, ikm, enc.encode("Content-Encoding: aes128gcm\u0000"), 16);
-  const nonce = await hkdf(salt, ikm, enc.encode("Content-Encoding: nonce\u0000"), 12);
-
-  const aes = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
-  const plain = cat(enc.encode(text), new Uint8Array([2]));
-  const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, aes, plain));
-
-  const rs = new Uint8Array(4);
-  new DataView(rs.buffer).setUint32(0, 4096);
-  const body = cat(salt, rs, new Uint8Array([asPub.length]), asPub, cipher);
-  return body;
-}
-async function sendPush(sub, msg, env) {
+async function sendPush(sub, env) {
   try {
     const jwt = await vapidJwt(sub.endpoint);
-    const headers = {
-      "TTL": "86400",
-      "Authorization": "vapid t=" + jwt + ", k=" + VAPID_PUBLIC
-    };
-    let body = null;
-    if (msg && sub.keys && sub.keys.p256dh && sub.keys.auth) {
-      body = await encryptPayload(sub, JSON.stringify(msg));
-      headers["Content-Encoding"] = "aes128gcm";
-      headers["Content-Type"] = "application/octet-stream";
-    }
-    const res = await fetch(sub.endpoint, { method: "POST", headers, body });
+    const res = await fetch(sub.endpoint, {
+      method: "POST",
+      headers: {
+        "TTL": "86400",
+        "Authorization": "vapid t=" + jwt + ", k=" + VAPID_PUBLIC
+      }
+    });
     return res.status;
   } catch (e) {
     return 0;
@@ -134,7 +92,7 @@ async function runPush(env) {
       let sub = null;
       try { sub = JSON.parse(raw); } catch (e) {}
       if (!sub || !sub.endpoint) continue;
-      const st = await sendPush(sub, msg, env);
+      const st = await sendPush(sub, env);
       if (st === 404 || st === 410) await env.PUSH.delete(k.name);
       else n++;
     }
@@ -328,9 +286,7 @@ export default {
         let sub = null;
         try { sub = JSON.parse(raw); } catch (e) {}
         if (!sub || !sub.endpoint) continue;
-        let msg = { title: "Ashwini Communications", message: "Test notification", link: "offers.html" };
-        try { msg = JSON.parse((await env.PUSH.get("latest")) || "null") || msg; } catch (e) {}
-        const st = await sendPush(sub, msg, env);
+        const st = await sendPush(sub, env);
         if (st === 404 || st === 410) await env.PUSH.delete(k.name);
         if (st >= 200 && st < 300) n++; else fail++;
       }
@@ -393,5 +349,3 @@ export default {
     return new Response("Not found", { status: 404 });
   }
 };
-
-export { encryptPayload };
